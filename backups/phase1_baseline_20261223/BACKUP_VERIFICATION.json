@@ -1,0 +1,11 @@
+{
+  "verified_at": "2026-12-23T05:28:30Z",
+  "expected_files": 1531,
+  "verified_ok": 1531,
+  "missing_count": 0,
+  "mismatch_count": 0,
+  "missing": [],
+  "mismatches": [],
+  "total_bytes": 1496701970,
+  "status": "PASS"
+}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Upload &amp; Configure Analysis</h1>
+    <p class="muted">Supported formats: PDF, DOCX, XLSX, CSV, TXT, MD, JSON (max 50 MB). File signatures are verified before acceptance.</p>
+  </div>
+</div>
+
+{% if error %}<p class="alert">{{ error }}</p>{% endif %}
+
+<section class="panel">
+  <form id="uploadForm" method="post" action="/documents/upload" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="run_analysis_now" value="1">
+    <input type="hidden" name="background_mode" value="1">
+
+    <div id="dropZone" class="drop-zone" tabindex="0">
+      <p class="drop-title">Drop document here or browse from disk</p>
+      <p class="muted">Originals are stored immutably with SHA-256 verification and never modified during inspection.</p>
+      <input id="fileInput" type="file" name="file" accept=".pdf,.docx,.xlsx,.csv,.txt,.md,.json" required class="file-input">
+      <button type="button" id="browseBtn" class="btn">Choose File…</button>
+    </div>
+
+    <div id="filePreview" class="file-preview" hidden>
+      <div>
+        <strong id="previewName">—</strong>
+        <span class="muted" id="previewMeta">—</span>
+      </div>
+      <button type="button" id="removeFileBtn" class="btn btn-sm">Remove</button>
+    </div>
+
+    <div id="uploadError" class="alert" hidden></div>
+
+    <div id="uploadProgressWrap" class="progress-wrap" hidden>
+      <div class="progress-bar"><div id="uploadProgressFill" class="progress-fill"></div></div>
+      <span id="uploadProgressLabel" class="muted">Uploading… 0%</span>
+    </div>
+
+    <div class="form-grid">
+      <label>Document Visibility
+        <select name="visibility">
+          <option value="private">Private (owner &amp; administrator only)</option>
+          <option value="shared">Shared (all authenticated reviewers)</option>
+        </select>
+      </label>
+
+      <label>Template / Profile Configuration
+        <select name="profile_selection" id="profileSelect">
+          <optgroup label="Built-in Domain Profiles">
+            {% for p in profiles.builtin_profiles %}
+            <option value="{{ p.key }}">{{ p.name }} ({{ p.version }})</option>
+            {% endfor %}
+          </optgroup>
+          {% if profiles.approved_custom_profiles %}
+          <optgroup label="Approved Custom Learned Profiles">
+            {% for p in profiles.approved_custom_profiles %}
+            <option value="{{ p.key }}">{{ p.name }} ({{ p.version }})</option>
+            {% endfor %}
+          </optgroup>
+          {% endif %}
+          <option value="none">No profile (general deterministic &amp; contextual checks only)</option>
+        </select>
+      </label>
+    </div>
+
+    {% if not profiles.has_custom_approved %}
+    <p class="notice-muted">No approved custom learned profiles are currently registered in <code>rules/profiles/</code>. Select a built-in domain profile or run general checks without a custom profile.</p>
+    {% endif %}
+
+    <label class="checkbox-row">
+      <input type="checkbox" name="include_demo_rules" value="1">
+      <span>Include <strong>unverified DEMO standards rules</strong> (disabled by default; never authoritative compliance requirements)</span>
+    </label>
+
+    <div class="row wrap">
+      <button type="submit" id="submitAnalyzeBtn" class="btn primary">Upload &amp; Start Analysis</button>
+      <a href="/" class="btn">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

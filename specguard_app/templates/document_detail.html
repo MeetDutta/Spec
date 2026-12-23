@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <a href="/documents" class="link-sm">← Documents</a>
+    <h1>{{ doc.filename }}</h1>
+    <p class="muted">ID: <code>{{ doc.id }}</code> · Owner: {{ doc.owner_username }} · Visibility: {{ doc.visibility }} · Uploaded: {{ doc.created_at }} UTC</p>
+  </div>
+  <div class="row wrap">
+    <a href="/documents/{{ doc.id }}/source" class="btn">Download Original</a>
+    <form method="post" action="/documents/{{ doc.id }}/delete" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn">Delete</button>
+    </form>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Source Metadata</h2>
+  <dl class="detail-grid">
+    <dt>Document ID</dt><dd><code>{{ doc.id }}</code></dd>
+    <dt>Format</dt><dd>{{ doc.format|upper }}</dd>
+    <dt>Size</dt><dd>{{ doc.size_bytes }} bytes</dd>
+    <dt>SHA-256</dt><dd><code>{{ doc.sha256 }}</code></dd>
+    <dt>Current Status</dt><dd>{{ doc.status }}</dd>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Run New Analysis</h2>
+  <form method="post" action="/documents/{{ doc.id }}/analyze" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="background_mode" value="1">
+    <div class="form-grid">
+      <label>Template / Profile
+        <select name="profile_selection">
+          <optgroup label="Built-in Domain Profiles">
+            {% for p in profiles.builtin_profiles %}
+            <option value="{{ p.key }}">{{ p.name }} ({{ p.version }})</option>
+            {% endfor %}
+          </optgroup>
+          {% if profiles.approved_custom_profiles %}
+          <optgroup label="Approved Custom Learned Profiles">
+            {% for p in profiles.approved_custom_profiles %}
+            <option value="{{ p.key }}">{{ p.name }} ({{ p.version }})</option>
+            {% endfor %}
+          </optgroup>
+          {% endif %}
+          <option value="none">No profile (general checks only)</option>
+        </select>
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" name="include_demo_rules" value="1">
+        <span>Include unverified DEMO standards rules</span>
+      </label>
+    </div>
+    <div><button type="submit" class="btn primary">Start Analysis Session</button></div>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Analysis Sessions for This Document</h2>
+  {% if sessions %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Session ID</th><th>Template</th><th>Completeness</th><th>Findings</th><th>Date (UTC)</th><th></th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td><code>{{ s.session_id }}</code></td>
+          <td>{{ s.profile_name }} <small class="muted">{{ s.profile_version }}</small></td>
+          <td><span class="status-pill st-{{ s.completeness|lower }}">{{ s.completeness }}</span></td>
+          <td>{{ s.total_findings }}</td>
+          <td class="muted">{{ s.created_at }}</td>
+          <td><a href="/sessions/{{ s.session_id }}">Inspect →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No analysis sessions yet for this document.</p>
+  {% endif %}
+</section>
+{% endblock %}

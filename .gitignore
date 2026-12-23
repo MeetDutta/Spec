@@ -1,0 +1,89 @@
+# ==============================================================================
+# SpecGuard — Production Git Ignore Policy
+# ==============================================================================
+
+# Python Caches & Byte-code
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Testing & Coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local Python Environments (excluding portable packaged environment)
+.venv/
+venv/
+env/
+ENV/
+
+# Build & Packaging Artifacts (Large Archives & Staging Folders)
+build/
+dist/
+*.egg-info/
+*.zip
+*.tar
+*.tar.gz
+*.pdb
+SpecGuard-Offline-Conda/
+# Mutable Runtime User Data (local databases, uploaded files, runtime logs, secrets)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.sqlite3
+data/*.pid
+data/session_secret.keys.json
+data/database/*
+data/uploads/*
+data/uploads_v2/*
+data/exports/*
+data/backups/*
+data/reports/*
+data/logs/*
+data/repository/*
+!data/database/.gitkeep
+!data/uploads/.gitkeep
+!data/exports/.gitkeep
+!data/backups/.gitkeep
+!data/reports/.gitkeep
+!data/logs/.gitkeep
+!data/repository/.gitkeep
+
+# Local baseline backup snapshots & generated release staging folder
+backups/*/snapshot/
+release/
+
+# SpecGuard Unpacked Portable Environment (extracted at runtime by launcher)
+SpecGuard-Offline-Conda/environment/specguard/
+SpecGuard-Offline-Conda/data/database/*
+SpecGuard-Offline-Conda/data/uploads/*
+SpecGuard-Offline-Conda/data/reports/*
+SpecGuard-Offline-Conda/data/logs/*
+!SpecGuard-Offline-Conda/data/database/.gitkeep
+!SpecGuard-Offline-Conda/data/uploads/.gitkeep
+!SpecGuard-Offline-Conda/data/reports/.gitkeep
+!SpecGuard-Offline-Conda/data/logs/.gitkeep
+!SpecGuard-Offline-Conda/data/repository/.gitkeep
+
+# Temporary & Editor Files
+*.tmp
+*.bak
+*.old
+*.orig
+*.rej
+*.swp
+*~
+
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db

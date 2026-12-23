@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ title or app_name }} — Offline Engineering Verification</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <a class="brand" href="/">Spec<span>Guard</span></a>
+      <small>Offline Document Intelligence &amp; Engineering Compliance · v{{ app_version }}</small>
+    </div>
+    {% if user %}
+    <nav class="topnav" aria-label="Primary navigation">
+      <a href="/" class="{{ 'active' if active_nav == 'dashboard' else '' }}">Dashboard</a>
+      <a href="/upload" class="{{ 'active' if active_nav == 'upload' else '' }}">Upload &amp; Analyze</a>
+      <a href="/documents" class="{{ 'active' if active_nav == 'documents' else '' }}">Documents</a>
+      <a href="/compare" class="{{ 'active' if active_nav == 'compare' else '' }}">Compare</a>
+      <a href="/history" class="{{ 'active' if active_nav == 'history' else '' }}">History</a>
+      <a href="/account" class="{{ 'active' if active_nav == 'account' else '' }}">Account</a>
+      {% if user.role == "admin" %}
+      <a href="/admin/users" class="{{ 'active' if active_nav == 'admin_users' else '' }}">Users</a>
+      <a href="/admin/audit" class="{{ 'active' if active_nav == 'admin_audit' else '' }}">Audit</a>
+      {% endif %}
+      <form method="post" action="/logout" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="navbtn">Sign out · {{ user.username }}</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main class="{% block main_class %}container{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    100% Offline Local Mode · Zero External CDN · Original Source Files Never Modified
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

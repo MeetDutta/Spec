@@ -1,0 +1,138 @@
+{% extends "base.html" %}{% block content %}
+{% set pending = findings|selectattr('decision','equalto','pending')|list %}
+{% set resolved = findings|rejectattr('decision','equalto','pending')|list %}
+{% set first_issue = (pending or findings)|first %}
+<div class="inspector-shell" data-doc-id="{{ doc.id }}">
+  <section class="inspector-head">
+    <div class="inspector-title"><a href="/">← Dashboard</a><h1>DocVerify Offline Paper Inspector</h1><p>{{ doc.filename }} <span>•</span> Original file remains untouched</p></div>
+    <div class="inspector-actions">
+      <div class="inspector-stat"><b>{{ blocks|length }}</b><span>Sections</span></div>
+      <div class="inspector-stat"><b>{{ pending|length }}</b><span>Pending</span></div>
+      <div class="inspector-stat"><b>{{ resolved|length }}</b><span>Resolved</span></div>
+      <form method="post" action="/documents/{{ doc.id }}/export"><button class="inspector-save">Save New Copy</button></form>
+    </div>
+  </section>
+
+  <section class="inspector-engines"><b>Engines:</b>
+    {% for name in ['Formatting','Hierarchy','TOC / Tables','Grammar / Vocab','Units / Params','Template','Ambiguity','Consistency','Standards','Duplicate Content'] %}
+      <span class="engine-chip"><i></i>{{ name }}</span>
+    {% endfor %}
+  </section>
+
+  <section class="inspector-profile">
+    <b>Sample Format Profile:</b>
+    {% if profile_match.matched_profile %}
+      <span class="profile-current">{{ profile_match.matched_profile.format_name }}</span>
+      <span class="profile-confidence">Matched: {{ (profile_match.confidence*100)|round|int }}%</span>
+    {% else %}<span class="profile-current">No profile matched</span>{% endif %}
+    <a class="profile-action" href="/#profile-create">Learn From Samples…</a>
+    <form method="get" action="/compare" class="profile-compare"><input type="hidden" name="doc_id" value="{{ doc.id }}"><select name="profile_path" aria-label="Choose format profile"><option value="">Choose profile…</option>{% for row,p in profiles %}<option value="{{ row.path }}">{{ p.format_name }}</option>{% endfor %}</select><button type="submit">Check Against Profile</button></form>
+    {% if profile_match.warning %}<small class="profile-warning">{{ profile_match.warning }}</small>{% endif %}
+  </section>
+
+  <div class="inspector-legend"><span><i class="lg-high"></i>High severity</span><span><i class="lg-medium"></i>Medium severity</span><span><i class="lg-low"></i>Low severity</span><span><i class="lg-ok"></i>Accepted correction</span><span><i class="lg-kept"></i>Kept original</span></div>
+
+  <section class="inspector-docs" id="reviewPanes">
+    <article class="inspector-document"><header><b>ORIGINAL PAPER (READ-ONLY — UNTOUCHED)</b><small>Source document</small></header><div class="inspector-page" id="originalPane">{% for b in blocks %}<div class="inspector-paragraph">{{ b.original_html|safe }}</div>{% endfor %}</div></article>
+    <article class="inspector-document"><header><b>REVIEWED COPY (LIVE SIDE-BY-SIDE)</b><small>Preview of approved changes</small></header><div class="inspector-page" id="reviewedPane">{% for b in blocks %}<div class="inspector-paragraph">{{ b.reviewed_html|safe }}</div>{% endfor %}</div></article>
+  </section>
+
+  <section class="inspector-review-grid">
+    <article class="detected-panel">
+      <div class="inspector-section-head"><b>DETECTED ISSUES (CLICK TO JUMP DIRECTLY)</b><div class="issue-nav"><select id="issueFilter"><option value="all">All Issues</option><option value="pending">Pending</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="resolved">Resolved</option></select><button type="button" id="prevIssue">Prev</button><button type="button" id="nextIssue">Next</button></div></div>
+      <div class="issue-list" id="issueList">
+      {% for f in findings %}
+        <button type="button" id="issue-{{ f.error_id }}" class="issue-row {% if f.confidence|lower == 'high' %}row-high{% elif f.confidence|lower == 'medium' %}row-medium{% else %}row-low{% endif %} {% if f.decision != 'pending' %}row-resolved{% endif %} {% if first_issue and f.error_id == first_issue.error_id %}active{% endif %}" data-issue-id="{{ f.error_id }}" data-severity="{{ f.confidence|lower }}" data-status="{{ f.decision }}">
+          <span class="issue-state">{% if f.decision == 'pending' %}◷{% elif f.decision == 'ignored' %}◻{% else %}✓{% endif %}</span><span class="issue-row-main"><strong>{{ f.err_type.replace('_',' ')|title }}</strong><small>{{ f.context or f.original or f.reason }}</small></span><span class="issue-row-meta">{{ f.confidence|upper }}</span>
+        </button>
+      {% else %}<p class="no-issues">No issues detected. Your document is ready.</p>{% endfor %}
+      </div>
+    </article>
+
+    <article class="verification-panel">
+      <div class="inspector-section-head"><b>REVIEW &amp; VERIFICATION</b><form method="post" action="/documents/{{ doc.id }}/confirm-high"><button class="bulk-confirm" {% if not pending|selectattr('confidence','equalto','High')|list %}disabled{% endif %}>Confirm All High-Confidence</button></form></div>
+      <div id="verificationCards">
+      {% for f in findings %}
+        <section class="verification-card" id="verify-{{ f.error_id }}" data-issue-id="{{ f.error_id }}" {% if not first_issue or f.error_id != first_issue.error_id %}hidden{% endif %}>
+          <div class="verification-meta"><b>{{ f.error_id }} · {{ f.err_type.replace('_',' ')|title }}</b><span class="severity-label {{ f.confidence|lower }}">{{ f.confidence|upper }}</span><span class="verification-status">{% if f.decision == 'pending' %}PENDING{% elif f.decision == 'confirmed' %}CONFIRMED{% elif f.decision == 'manual' %}MANUAL EDIT{% else %}KEPT ORIGINAL{% endif %}</span></div>
+          <p class="verification-location">{{ f.location }}</p>
+          <p class="verification-reason">{{ f.reason }}</p>
+          {% if f.context %}<div class="verification-context">{{ f.context }}</div>{% endif %}
+          <div class="verification-diff"><div><small>Detected</small><code>{{ f.original or '—' }}</code></div><div><small>Probable Suggestion / Final Value</small><code>{{ f.final_text if f.final_text is not none else (f.probable if f.probable is not none else 'Manual review required') }}</code></div></div>
+          <form method="post" action="/documents/{{ doc.id }}/issue/{{ f.error_id }}" class="verification-form"><input type="hidden" name="return_to" value="review"><button name="decision" value="confirm" class="verify-confirm" {% if f.probable is none or f.decision != 'pending' %}disabled{% endif %}>Confirm Probable Value</button><input name="manual_text" placeholder="Enter manual correction" aria-label="Manual correction"><button name="decision" value="manual" {% if f.decision != 'pending' %}disabled{% endif %}>Manual Edit</button><button name="decision" value="keep" class="verify-keep" {% if f.decision != 'pending' %}disabled{% endif %}>Keep Original</button></form>
+        </section>
+      {% endfor %}
+      </div>
+      <div class="verification-empty" id="verificationEmpty" {% if findings %}hidden{% endif %}>No findings to review.</div>
+    </article>
+  </section>
+</div>
+<script>
+(()=>{
+ const panes=[document.getElementById('originalPane'),document.getElementById('reviewedPane')].filter(Boolean);
+ const rows=[...document.querySelectorAll('.issue-row')];
+ const cards=[...document.querySelectorAll('.verification-card')];
+ let current=rows.findIndex(x=>x.classList.contains('active'));
+ let syncing=false;
+ if(panes.length===2){
+   for(const [a,b] of [[panes[0],panes[1]],[panes[1],panes[0]]]){
+     a.addEventListener('scroll',()=>{
+       if(syncing)return;
+       syncing=true;
+       const maxA=a.scrollHeight-a.clientHeight, maxB=b.scrollHeight-b.clientHeight;
+       b.scrollTop=maxA>0?(a.scrollTop/maxA)*maxB:0;
+       requestAnimationFrame(()=>{syncing=false;});
+     });
+   }
+ }
+ function scrollToIssueMarks(id){
+   const marks=panes.map(pane=>pane.querySelector('mark[data-issue-id="'+CSS.escape(id)+'"]'));
+   if(!marks.some(Boolean))return;
+   syncing=true;
+   marks.forEach((mark,index)=>{
+     if(!mark)return;
+     const pane=panes[index];
+     const top=mark.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop;
+     pane.scrollTo({top:Math.max(0,top-pane.clientHeight/2),behavior:'smooth'});
+   });
+   window.setTimeout(()=>{syncing=false;},500);
+ }
+ function select(id,shouldScroll=false){
+   const row=rows.find(x=>x.dataset.issueId===id);
+   const card=document.getElementById('verify-'+id);
+   if(!row||!card)return;
+   rows.forEach(x=>x.classList.toggle('active',x===row));
+   cards.forEach(x=>x.hidden=x!==card);
+   current=rows.indexOf(row);
+   document.querySelectorAll('mark[data-issue-id]').forEach(mark=>mark.classList.toggle('mark-active',mark.dataset.issueId===id));
+   if(shouldScroll)scrollToIssueMarks(id);
+ }
+ rows.forEach(row=>row.addEventListener('click',()=>select(row.dataset.issueId,true)));
+ document.querySelectorAll('mark[data-issue-mark]').forEach(mark=>{
+   mark.addEventListener('click',event=>{event.stopPropagation();select(mark.dataset.issueId,true);});
+   mark.addEventListener('keydown',event=>{
+     if(event.key==='Enter'||event.key===' '){event.preventDefault();select(mark.dataset.issueId,true);}
+   });
+ });
+ document.getElementById('prevIssue')?.addEventListener('click',()=>{
+   if(rows.length)select(rows[(current-1+rows.length)%rows.length].dataset.issueId,true);
+ });
+ document.getElementById('nextIssue')?.addEventListener('click',()=>{
+   if(rows.length)select(rows[(current+1)%rows.length].dataset.issueId,true);
+ });
+ const filter=document.getElementById('issueFilter');
+ filter?.addEventListener('change',()=>{
+   rows.forEach(row=>{
+     const value=filter.value;
+     row.hidden=!(value==='all'||(value==='pending'&&row.dataset.status==='pending')||
+       (['high','medium','low'].includes(value)&&row.dataset.severity===value)||
+       (value==='resolved'&&row.dataset.status!=='pending'));
+   });
+   const visible=rows.filter(row=>!row.hidden);
+   if(visible.length)select(visible[0].dataset.issueId,false);
+ });
+ const hashId=decodeURIComponent(location.hash.replace('#issue-',''));
+ if(location.hash.startsWith('#issue-')&&rows.some(row=>row.dataset.issueId===hashId))select(hashId,true);
+})();
+</script>
+{% endblock %}

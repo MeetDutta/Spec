@@ -1,0 +1,20 @@
+{
+  "before_file_count": 1531,
+  "after_file_count": 1540,
+  "unchanged_count": 1531,
+  "added": [
+    "archive/README.md",
+    "data/exports/.gitkeep",
+    "docs/architecture/CANONICAL_SOURCE_AND_SYNC.md",
+    "docs/architecture/DIRECTORY_STRUCTURE.md",
+    "engines/README.md",
+    "engines/adapters/README.md",
+    "rules/profiles/.gitkeep",
+    "scripts/README.md",
+    "tools/README.md"
+  ],
+  "removed": [],
+  "modified": [],
+  "archived_count": 0,
+  "status": "PASS"
+}

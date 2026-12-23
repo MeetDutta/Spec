@@ -1,0 +1,45 @@
+{
+  "format_name": "Report",
+  "version": "1.0.0",
+  "created_at": "2026-12-17T10:43:06.512375+00:00",
+  "sample_count": 1,
+  "source_samples": [
+    "395be7e390a4488cb515ca0ae7295229.docx"
+  ],
+  "allowed_extensions": [
+    ".docx"
+  ],
+  "structure": {
+    "required_headings": [],
+    "optional_headings": [],
+    "required_columns": [],
+    "optional_columns": [],
+    "required_json_keys": [],
+    "optional_json_keys": []
+  },
+  "metrics": {
+    "min_words": 130,
+    "max_words": 572,
+    "avg_words": 261.0,
+    "avg_non_empty_lines": 16.0,
+    "min_non_empty_lines": 16,
+    "max_non_empty_lines": 16
+  },
+  "sample_snapshots": [
+    {
+      "file_name": "395be7e390a4488cb515ca0ae7295229.docx",
+      "extension": ".docx",
+      "char_count": 1840,
+      "line_count": 16,
+      "non_empty_line_count": 16,
+      "word_count": 261,
+      "headings": [],
+      "columns": [],
+      "sheets": [],
+      "json_keys": [],
+      "trailing_whitespace_lines": 0,
+      "repeated_space_count": 1,
+      "parse_error": null
+    }
+  ]
+}

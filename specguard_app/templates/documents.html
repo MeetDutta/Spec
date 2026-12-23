@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Document History</h1>
+    <p class="muted">All uploaded documents visible to your account, with immutable SHA-256 identity.</p>
+  </div>
+  <a href="/upload" class="btn primary">+ Upload Document</a>
+</div>
+
+<form method="get" action="/documents" class="filter-bar">
+  <input name="q" value="{{ query }}" placeholder="Search by filename or Document ID…" aria-label="Search documents">
+  <button type="submit" class="btn primary">Search</button>
+  {% if query %}<a href="/documents" class="btn">Clear</a>{% endif %}
+</form>
+
+<section class="panel">
+  {% if docs %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Document ID</th><th>Filename</th><th>Format</th><th>Size</th><th>Owner</th><th>Visibility</th><th>Latest Status</th><th>Uploaded (UTC)</th><th></th></tr></thead>
+      <tbody>
+        {% for d in docs %}
+        <tr>
+          <td><code>{{ d.id }}</code></td>
+          <td>{{ d.filename }}</td>
+          <td>{{ d.format|upper }}</td>
+          <td>{{ d.size_bytes }} B</td>
+          <td>{{ d.owner_username }}</td>
+          <td><span class="mini-tag">{{ d.visibility }}</span></td>
+          <td>
+            {% if d.latest_session %}
+            <a href="/sessions/{{ d.latest_session.session_id }}"><span class="status-pill st-{{ d.latest_session.completeness|lower }}">{{ d.latest_session.completeness }}</span></a>
+            {% else %}<span class="muted">Not analyzed</span>{% endif %}
+          </td>
+          <td class="muted">{{ d.created_at }}</td>
+          <td><a href="/documents/{{ d.id }}">Open →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p><b>No documents found.</b></p>
+    <a href="/upload" class="btn primary">Upload a Document</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+# ==============================================================================
+# SpecGuard — Offline Conda-Pack Deployment Environment Specification
+# Target: Windows x64 (win-64) | Python 3.11 | Channel: conda-forge
+# Conforms to Rule 04: Environment Specification & Dependency Standards
+# ==============================================================================
+name: specguard
+
+channels:
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  # --- Core interpreter (Rule 04 Rule 2: Strict Python 3.11 Pin) ---
+  - python=3.11
+
+  # --- Relocation & Packaging Tooling (Rule 04 Rule 4: MANDATORY) ---
+  - conda-pack>=0.8.0
+
+  # --- ASGI Web Framework & Server ---
+  - fastapi>=0.100.0,<1.0.0
+  - uvicorn>=0.22.0,<1.0.0
+  - python-multipart>=0.0.6
+  - starlette
+  - pydantic>=2.0.0
+
+  # --- Self-Contained Document Parsers ---
+  - pymupdf>=1.22.0
+  - python-docx>=0.8.11
+  - openpyxl>=3.1.0
+
+  # --- Numerics & Structured Data ---
+  - numpy>=1.24.0
+  - pandas>=2.0.0
+  - pyyaml>=6.0
+  - jinja2>=3.1.0
+
+  # --- Computer Vision & Built-in OCR (Rule 04 Rule 5: Zero Tesseract) ---
+  - opencv>=4.7.0
+
+  # --- Offline ML Inference (Rule 04 Rule 3: STRICTLY CPU ONLY) ---
+  - pytorch-cpu>=2.0.0
+  - onnx>=1.14.0
+  - onnxruntime>=1.15.0
+
+  # --- Diagnostics & Telemetry ---
+  - psutil

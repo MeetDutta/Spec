@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title or "DocReady Offline" }}</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header class="top"><div><a class="brand" href="/">DocReady <span>Offline</span></a><small>Document integrity & format audit</small></div>{% if user %}<nav><a href="/">Dashboard</a><a href="/compare">Compare</a><a href="/account">Account</a>{% if user.role == "admin" %}<a href="/logs">Audit Logs</a><a href="/admin/users">Users</a>{% endif %}<form method="post" action="/logout"><button class="navbtn">Logout · {{ user.username }}</button></form></nav>{% endif %}</header>
+<main>{% block content %}{% endblock %}</main><footer>Local-only by default · No external CDN · Originals are never overwritten</footer><script src="/static/app.js"></script></body></html>

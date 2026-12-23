@@ -1,0 +1,121 @@
+[
+  {
+    "target": "environment/specguard-conda.tar.gz",
+    "checked_path": "SpecGuard-Offline-Conda/environment/specguard-conda.tar.gz",
+    "expected": "8c4d0d084d85a421491276c3bea2b9096a85a4c4f79cbcc9d3c3a58262ff3824",
+    "actual": "8c4d0d084d85a421491276c3bea2b9096a85a4c4f79cbcc9d3c3a58262ff3824",
+    "status": "MATCH"
+  },
+  {
+    "target": "environment.yml",
+    "checked_path": "SpecGuard-Offline-Conda/environment.yml",
+    "expected": "ab22a0a14b9ba4540fd9fe18d7cecc343508143f0cd21e3a604e75349c658c98",
+    "actual": "ab22a0a14b9ba4540fd9fe18d7cecc343508143f0cd21e3a604e75349c658c98",
+    "status": "MATCH"
+  },
+  {
+    "target": "requirements-conda.txt",
+    "checked_path": "SpecGuard-Offline-Conda/requirements-conda.txt",
+    "expected": "c55af1b9396d6899d939206160449db7a560b2c86cb937c6242fc5941267ac16",
+    "actual": "c55af1b9396d6899d939206160449db7a560b2c86cb937c6242fc5941267ac16",
+    "status": "MATCH"
+  },
+  {
+    "target": "MODEL_MANIFEST.json",
+    "checked_path": "SpecGuard-Offline-Conda/MODEL_MANIFEST.json",
+    "expected": "a0012457d4eefa4de3dedf0c3302bb818c6921a391fd131d76bef5497ae326e3",
+    "actual": "a0012457d4eefa4de3dedf0c3302bb818c6921a391fd131d76bef5497ae326e3",
+    "status": "MATCH"
+  },
+  {
+    "target": "CONDA_RUNTIME_AUDIT.md",
+    "checked_path": "SpecGuard-Offline-Conda/CONDA_RUNTIME_AUDIT.md",
+    "expected": "79c86c0573624258b893752b7e2af7de684825e6cb39f7b03b1f5e93db1337c7",
+    "actual": "79c86c0573624258b893752b7e2af7de684825e6cb39f7b03b1f5e93db1337c7",
+    "status": "MATCH"
+  },
+  {
+    "target": "OFFLINE_TEST_REPORT.md",
+    "checked_path": "SpecGuard-Offline-Conda/OFFLINE_TEST_REPORT.md",
+    "expected": "aa39a1da8682958425abd565b957ce1cab12a7e7a85e9a11f21b2a55b6d19d9a",
+    "actual": "aa39a1da8682958425abd565b957ce1cab12a7e7a85e9a11f21b2a55b6d19d9a",
+    "status": "MATCH"
+  },
+  {
+    "target": "WINDOWS_OFFLINE_DEPLOYMENT.md",
+    "checked_path": "SpecGuard-Offline-Conda/WINDOWS_OFFLINE_DEPLOYMENT.md",
+    "expected": "bd411ce62bd9bf7af6062bb1f2bec149b37f4aa3ed28246663e600b3730f9194",
+    "actual": "bd411ce62bd9bf7af6062bb1f2bec149b37f4aa3ed28246663e600b3730f9194",
+    "status": "MATCH"
+  },
+  {
+    "target": "CLEANUP_REPORT.md",
+    "checked_path": "SpecGuard-Offline-Conda/CLEANUP_REPORT.md",
+    "expected": "774fc5cf36a6e06597ece0f34be649c4a3f0e406643502c135039fa9425a166b",
+    "actual": "774fc5cf36a6e06597ece0f34be649c4a3f0e406643502c135039fa9425a166b",
+    "status": "MATCH"
+  },
+  {
+    "target": "README.txt",
+    "checked_path": "SpecGuard-Offline-Conda/README.txt",
+    "expected": "ec77f1752622eab9cc91709eaeaf9432925bf175082d775f2178bb3b4152f847",
+    "actual": "ec77f1752622eab9cc91709eaeaf9432925bf175082d775f2178bb3b4152f847",
+    "status": "MATCH"
+  },
+  {
+    "target": "START_SPECguard.bat",
+    "checked_path": "SpecGuard-Offline-Conda/START_SPECguard.bat",
+    "expected": "06e7e920783f191140091a43ffbd77b7669c0ccb7fa694e3e11ea3a5c227f344",
+    "actual": "06e7e920783f191140091a43ffbd77b7669c0ccb7fa694e3e11ea3a5c227f344",
+    "status": "MATCH"
+  },
+  {
+    "target": "STOP_SPECguard.bat",
+    "checked_path": "SpecGuard-Offline-Conda/STOP_SPECguard.bat",
+    "expected": "ef4a41b7ffb5f83108b613a2928f2c02fdec4cd734ff8b3cd88f03c8a6393fd4",
+    "actual": "ef4a41b7ffb5f83108b613a2928f2c02fdec4cd734ff8b3cd88f03c8a6393fd4",
+    "status": "MATCH"
+  },
+  {
+    "target": "CHECK_SPECguard.bat",
+    "checked_path": "SpecGuard-Offline-Conda/CHECK_SPECguard.bat",
+    "expected": "a0cadfaa679cebdf1ecaeaf37d0068c08ada796c6e5e66449163972ba95e417d",
+    "actual": "a0cadfaa679cebdf1ecaeaf37d0068c08ada796c6e5e66449163972ba95e417d",
+    "status": "MATCH"
+  },
+  {
+    "target": "check_specguard.py",
+    "checked_path": "SpecGuard-Offline-Conda/check_specguard.py",
+    "expected": "c8a299cca13a32cb915b89262f90fc41aa0f89c414e1ba69889c7e82200109c4",
+    "actual": "c8a299cca13a32cb915b89262f90fc41aa0f89c414e1ba69889c7e82200109c4",
+    "status": "MATCH"
+  },
+  {
+    "target": "verify_environment.py",
+    "checked_path": "SpecGuard-Offline-Conda/verify_environment.py",
+    "expected": "cc2ed15864498aa49787a1466ae065ffca1c3258d5f1ad7bac8a3af0d9d75c9a",
+    "actual": "cc2ed15864498aa49787a1466ae065ffca1c3258d5f1ad7bac8a3af0d9d75c9a",
+    "status": "MATCH"
+  },
+  {
+    "target": "offline_e2e_test.py",
+    "checked_path": "SpecGuard-Offline-Conda/offline_e2e_test.py",
+    "expected": "fbec2f1ec8656bc4fcc4969c2d0f1677ab3295e15f47cb2fbf34835f187c3dd3",
+    "actual": "8bbb0061172f6e3ad1b56faecdc46dbad604691dd5a4330ebe2d3ddff4de8b4a",
+    "status": "MISMATCH"
+  },
+  {
+    "target": "runtime/tesseract/tesseract.exe",
+    "checked_path": "SpecGuard-Offline-Conda/runtime/tesseract/tesseract.exe",
+    "expected": "dbb075afe525e32639d9a62133100c512e0a3b88e2c45e06bfad8683cd3f5c34",
+    "actual": "dbb075afe525e32639d9a62133100c512e0a3b88e2c45e06bfad8683cd3f5c34",
+    "status": "MATCH"
+  },
+  {
+    "target": "runtime/tesseract/tessdata/eng.traineddata",
+    "checked_path": "SpecGuard-Offline-Conda/runtime/tesseract/tessdata/eng.traineddata",
+    "expected": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "actual": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+    "status": "MATCH"
+  }
+]

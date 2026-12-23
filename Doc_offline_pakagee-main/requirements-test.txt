@@ -1,0 +1,4 @@
+# Offline verification tooling; include these wheels in the deployment wheelhouse.
+pytest>=8.3,<10
+httpx>=0.27,<1
+httpx2==2.18.1

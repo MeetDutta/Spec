@@ -1,0 +1,32 @@
+{
+  "format_name": "Mixed_Test",
+  "version": "1.0.0",
+  "created_at": "2026-12-13T05:27:38.942804+00:00",
+  "sample_count": 2,
+  "source_samples": [
+    "brief1_out.pdf",
+    "data1.csv"
+  ],
+  "allowed_extensions": [
+    ".csv",
+    ".pdf"
+  ],
+  "structure": {
+    "required_headings": [],
+    "optional_headings": [],
+    "required_columns": [],
+    "optional_columns": [
+      "Param",
+      "Value",
+      "Note"
+    ],
+    "required_json_keys": [],
+    "optional_json_keys": []
+  },
+  "metrics": {
+    "min_words": 0,
+    "max_words": 76,
+    "avg_words": 6.5,
+    "avg_non_empty_lines": 2.0
+  }
+}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Engineering Verification Dashboard</h1>
+    <p class="muted">Live statistics computed exclusively from stored workspace records.</p>
+  </div>
+  <a href="/upload" class="btn primary">+ Upload &amp; Analyze Document</a>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi"><span class="kpi-label">Documents Processed</span><strong class="kpi-val">{{ stats.total_documents }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Analysis Sessions</span><strong class="kpi-val">{{ stats.total_sessions }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Awaiting Review</span><strong class="kpi-val">{{ stats.awaiting_review }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Critical / High Findings</span><strong class="kpi-val">{{ stats.severity_counts.Critical + stats.severity_counts.High }}</strong></div>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Findings by Severity</h2></div>
+  <div class="sev-bar">
+    <span class="sev-chip sev-critical">Critical: <b>{{ stats.severity_counts.Critical }}</b></span>
+    <span class="sev-chip sev-high">High: <b>{{ stats.severity_counts.High }}</b></span>
+    <span class="sev-chip sev-medium">Medium: <b>{{ stats.severity_counts.Medium }}</b></span>
+    <span class="sev-chip sev-low">Low: <b>{{ stats.severity_counts.Low }}</b></span>
+    <span class="sev-chip sev-info">Informational: <b>{{ stats.severity_counts.Informational }}</b></span>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Recent Analysis Sessions</h2>
+    <a href="/history" class="link-sm">View all →</a>
+  </div>
+  {% if stats.recent_sessions %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Session</th><th>Document</th><th>Template</th><th>Status</th><th>Findings</th><th>Date (UTC)</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in stats.recent_sessions %}
+        <tr>
+          <td><code>{{ s.session_id }}</code></td>
+          <td>{{ s.filename }}</td>
+          <td>{{ s.profile_name }} <small class="muted">{{ s.profile_version }}</small></td>
+          <td><span class="status-pill st-{{ s.completeness|lower }}">{{ s.completeness }}</span></td>
+          <td>{{ s.total_findings }}</td>
+          <td class="muted">{{ s.created_at }}</td>
+          <td><a href="/sessions/{{ s.session_id }}">Open →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p><b>No analysis sessions yet.</b></p>
+    <p class="muted">Upload a PDF, DOCX, XLSX, CSV, TXT, Markdown, or JSON document to run the unified verification pipeline.</p>
+    <a href="/upload" class="btn primary">Upload First Document</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Recent Activity</h2></div>
+  {% if stats.recent_activity %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Detail</th></tr></thead>
+      <tbody>
+        {% for a in stats.recent_activity %}
+        <tr>
+          <td class="muted">{{ a.timestamp }}</td>
+          <td>{{ a.username or "system" }}</td>
+          <td><code>{{ a.action }}</code></td>
+          <td>{{ a.detail }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No activity recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{
+  "format_name": "CSV_Fmt",
+  "version": "1.0.0",
+  "created_at": "2026-12-13T04:57:30.059316+00:00",
+  "sample_count": 2,
+  "source_samples": [
+    "data1.csv",
+    "long_sensor_table.csv"
+  ],
+  "allowed_extensions": [
+    ".csv"
+  ],
+  "structure": {
+    "required_headings": [],
+    "optional_headings": [],
+    "required_columns": [
+      "Note"
+    ],
+    "optional_columns": [
+      "Param",
+      "Value",
+      "Sensor_ID",
+      "Temp_Reading",
+      "Tag"
+    ],
+    "required_json_keys": [],
+    "optional_json_keys": []
+  },
+  "metrics": {
+    "min_words": 6,
+    "max_words": 506,
+    "avg_words": 120.5,
+    "avg_non_empty_lines": 25.0
+  }
+}

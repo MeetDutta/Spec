@@ -1,0 +1,31 @@
+{
+  "format_name": "Sample_Format_V1",
+  "version": "1.0.0",
+  "created_at": "2026-12-13T05:19:48.842398+00:00",
+  "sample_count": 2,
+  "source_samples": [
+    "brief1_out_audit_log.txt",
+    "cfg1.json"
+  ],
+  "allowed_extensions": [
+    ".json",
+    ".txt"
+  ],
+  "structure": {
+    "required_headings": [],
+    "optional_headings": [],
+    "required_columns": [],
+    "optional_columns": [],
+    "required_json_keys": [],
+    "optional_json_keys": [
+      "note",
+      "title"
+    ]
+  },
+  "metrics": {
+    "min_words": 3,
+    "max_words": 128,
+    "avg_words": 23.0,
+    "avg_non_empty_lines": 5.5
+  }
+}

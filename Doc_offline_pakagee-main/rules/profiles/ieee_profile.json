@@ -1,0 +1,26 @@
+{
+  "format_name": "IEEE",
+  "version": "1.0.0",
+  "created_at": "2026-12-13T05:10:45.406134+00:00",
+  "sample_count": 1,
+  "source_samples": [
+    "ieee_2025_edge_ai_uav.docx"
+  ],
+  "allowed_extensions": [
+    ".docx"
+  ],
+  "structure": {
+    "required_headings": [],
+    "optional_headings": [],
+    "required_columns": [],
+    "optional_columns": [],
+    "required_json_keys": [],
+    "optional_json_keys": []
+  },
+  "metrics": {
+    "min_words": 130,
+    "max_words": 572,
+    "avg_words": 261.0,
+    "avg_non_empty_lines": 16.0
+  }
+}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Analysis Session History</h1>
+    <p class="muted">Chronological audit trail of verification runs visible to your account.</p>
+  </div>
+  <a href="/upload" class="btn primary">+ New Analysis</a>
+</div>
+
+<section class="panel">
+  {% if sessions %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Session ID</th><th>Document</th><th>Template</th><th>Completeness</th><th>Findings</th><th>C/H/M/L/I</th><th>Duration</th><th>Started (UTC)</th><th></th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td><code>{{ s.session_id }}</code></td>
+          <td><a href="/documents/{{ s.document_id }}">{{ s.filename }}</a></td>
+          <td>{{ s.profile_name }} <small class="muted">{{ s.profile_version }}</small></td>
+          <td><span class="status-pill st-{{ s.completeness|lower }}">{{ s.completeness }}</span></td>
+          <td>{{ s.total_findings }}</td>
+          <td class="muted">{{ s.critical_count }}/{{ s.high_count }}/{{ s.medium_count }}/{{ s.low_count }}/{{ s.info_count }}</td>
+          <td>{{ s.duration_ms }} ms</td>
+          <td class="muted">{{ s.created_at }}</td>
+          <td><a href="/sessions/{{ s.session_id }}">Inspect →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p><b>No analysis sessions recorded yet.</b></p>
+    <a href="/upload" class="btn primary">Upload &amp; Analyze</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="pagehead"><div><h1>Dashboard</h1><p class="muted">Upload a document to run all 10 deterministic engines and optional supporting checks.</p></div></div>
+<div class="grid two">
+<section class="card"><h2>Inspect document</h2><form method="post" action="/upload" enctype="multipart/form-data" class="stack"><input type="file" name="file" accept=".docx,.pdf,.xlsx,.csv,.txt,.md,.json" required><button class="primary">Upload & Inspect</button></form><p class="hint">Formats: DOCX, PDF, XLSX, CSV, TXT, Markdown, JSON. Maximum 50 MB.</p></section>
+<section class="card" id="profile-create"><h2>Learn format profile</h2><form method="post" action="/profiles/create" enctype="multipart/form-data" class="stack"><label>Profile name<input name="name" placeholder="e.g. IEEE Report" required></label><label>Reference sample documents<input type="file" name="samples" multiple required accept=".docx,.pdf,.xlsx,.csv,.txt,.md,.json"></label><button>Build profile from samples</button></form><p class="hint">Multiple samples help identify repeated required structure.</p></section>
+</div>
+<section class="card"><h2>Recent inspections</h2>{% if docs %}<div class="tablewrap"><table><tr><th>Document</th><th>Issues</th><th>Uploaded by</th><th>Time (UTC)</th><th></th></tr>{% for d in docs %}<tr><td>{{ d.filename }}</td><td><span class="pill">{{ d.issue_count }}</span></td><td>{{ d.uploaded_by }}</td><td>{{ d.created_at }}</td><td><a href="/documents/{{ d.id }}">Review →</a></td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No documents inspected yet.</p>{% endif %}</section>
+<section class="card"><h2>Saved format profiles</h2>{% if profiles %}<ul class="profilelist">{% for row,p in profiles %}<li><b>{{ p.format_name }}</b><span>{{ p.sample_count }} sample(s) · {{ p.allowed_extensions|join(", ") }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">No profiles yet.</p>{% endif %}</section>
+{% endblock %}
