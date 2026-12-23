@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Running Verification Pipeline</h1>
+    <p class="muted">Document: <b>{{ sess.filename }}</b> · Session: <code>{{ sess.session_id }}</code> · Profile: {{ sess.profile_name }}</p>
+  </div>
+  <span class="status-pill st-{{ sess.completeness|lower }}" id="liveStatusPill">{{ sess.completeness }}</span>
+</div>
+
+<section class="panel" id="progressPanel" data-session-id="{{ sess.session_id }}">
+  <div class="progress-wrap">
+    <div class="progress-bar"><div id="analysisProgressFill" class="progress-fill" data-pct="{{ sess.progress_pct }}"></div></div>
+    <span id="analysisStageLabel" class="muted">{{ sess.current_stage }} ({{ sess.progress_pct }}%)</span>
+  </div>
+  <ul class="stage-list" id="stageList">
+    {% for st in stages %}
+    <li><span>{{ st.name }}</span><span class="status-pill st-{{ st.status|lower }}">{{ st.status }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="muted" id="progressNotice">This page updates automatically and redirects when analysis finishes.</p>
+</section>
+{% endblock %}

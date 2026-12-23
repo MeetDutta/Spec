@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+{% block main_class %}container-wide{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <a href="/history" class="link-sm">← Session History</a>
+    <h1>{{ sess.filename }}</h1>
+    <p class="muted">
+      Document <code>{{ sess.document_id }}</code> · Session <code>{{ sess.session_id }}</code> ·
+      Template: <b>{{ sess.profile_name }}</b> ({{ sess.profile_version or "—" }}) ·
+      {{ sess.created_at }} UTC · {{ sess.duration_ms }} ms
+    </p>
+  </div>
+  <div class="row wrap">
+    <span class="status-pill st-{{ sess.completeness|lower }}">{{ sess.completeness }}</span>
+    <a href="/sessions/{{ sess.session_id }}/report" class="btn primary">Report &amp; Export</a>
+    <a href="/documents/{{ sess.document_id }}/source" class="btn">Download Original</a>
+  </div>
+</div>
+
+{% if sess.completeness != "COMPLETE" %}
+<div class="alert banner">
+  <strong>Incomplete verification ({{ sess.completeness }}):</strong>
+  {% if sess.error_message %}{{ sess.error_message }}{% else %}One or more required parsing or verification stages did not complete. Do not treat this result as fully verified.{% endif %}
+</div>
+{% endif %}
+
+{% if warnings %}
+<section class="panel compact">
+  <strong>Extraction Warnings ({{ warnings|length }}):</strong>
+  <ul class="compact-list">
+    {% for w in warnings[:8] %}
+    <li><code>{{ w.code }}</code> — {{ w.message }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="kpi-strip">
+  <div class="kpi"><span class="kpi-label">Total Findings</span><strong class="kpi-val">{{ all_findings_count }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Critical / High</span><strong class="kpi-val">{{ sess.critical_count + sess.high_count }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Medium / Low</span><strong class="kpi-val">{{ sess.medium_count + sess.low_count }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Compliance</span><strong class="kpi-val">{% if compliance %}{{ "PASS" if compliance.mandatory_compliant else "FAIL" }}{% else %}N/A{% endif %}</strong></div>
+</div>
+
+<form method="get" action="/sessions/{{ sess.session_id }}" class="filter-bar">
+  <input name="q" value="{{ filters.q }}" placeholder="Search findings, evidence, ID…" aria-label="Search findings">
+  <select name="severity" aria-label="Severity">
+    <option value="">All severities</option>
+    {% for sev in ['Critical','High','Medium','Low','Informational'] %}
+    <option value="{{ sev }}" {% if filters.severity == sev %}selected{% endif %}>{{ sev }}</option>
+    {% endfor %}
+  </select>
+  <select name="engine" aria-label="Engine">
+    <option value="">All engines</option>
+    {% for eng in engines_available %}
+    <option value="{{ eng }}" {% if filters.engine == eng %}selected{% endif %}>{{ eng }}</option>
+    {% endfor %}
+  </select>
+  <select name="category" aria-label="Category">
+    <option value="">All categories</option>
+    {% for cat in categories_available %}
+    <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+    {% endfor %}
+  </select>
+  {% if pages_available %}
+  <select name="page" aria-label="Page">
+    <option value="">All pages</option>
+    {% for pg in pages_available %}
+    <option value="{{ pg }}" {% if filters.page == (pg|string) %}selected{% endif %}>Page {{ pg }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  <select name="review_status" aria-label="Review status">
+    <option value="">All statuses</option>
+    {% for st in ['pending','approved','manual','rejected','kept'] %}
+    <option value="{{ st }}" {% if filters.review_status == st %}selected{% endif %}>{{ st|title }}</option>
+    {% endfor %}
+  </select>
+  <select name="sort" aria-label="Sort by">
+    <option value="priority" {% if filters.sort == 'priority' %}selected{% endif %}>Sort: Priority</option>
+    <option value="severity" {% if filters.sort == 'severity' %}selected{% endif %}>Sort: Severity</option>
+    <option value="page" {% if filters.sort == 'page' %}selected{% endif %}>Sort: Page</option>
+    <option value="id" {% if filters.sort == 'id' %}selected{% endif %}>Sort: Finding ID</option>
+  </select>
+  <button type="submit" class="btn primary">Apply</button>
+  <a href="/sessions/{{ sess.session_id }}" class="btn">Reset</a>
+</form>
+
+<div class="inspector-grid" id="inspectorRoot">
+  <!-- LEFT: Document Preview with INDIVIDUAL Element / Cell / Span Highlighting -->
+  <section class="panel inspector-pane">
+    <div class="panel-head">
+      <h2>Source Document Preview</h2>
+      <span class="muted">{{ doc_format|upper }} · Precise element highlighting (never whole-page)</span>
+    </div>
+    <div class="preview-scroll" id="previewPane">
+      {% if doc_format == "pdf" and pages %}
+        <div class="pdf-toolbar">
+          <button type="button" id="prevPdfPage" class="btn btn-sm">← Prev Page</button>
+          <span id="pdfPageIndicator" class="muted">Page 1 of {{ pages|length }}</span>
+          <button type="button" id="nextPdfPage" class="btn btn-sm">Next Page →</button>
+        </div>
+        {% for pg in pages %}
+        {% set ov = pdf_overlays_by_page.get(pg.page_number, {'width_pt': pg.width_pt or 595, 'height_pt': pg.height_pt or 842, 'rects': [], 'unlocalized': []}) %}
+        <div class="pdf-page-frame" data-pdf-page="{{ pg.page_number }}" {% if not loop.first %}hidden{% endif %}>
+          <div class="pdf-page-meta muted">
+            Page {{ pg.page_number }} · {{ pg.ocr_status }}{% if pg.ocr_confidence is not none %} ({{ pg.ocr_confidence }}%){% endif %} · {{ ov.rects|length }} localized overlay(s){% if ov.unlocalized %}, {{ ov.unlocalized|length }} unlocalized{% endif %}
+          </div>
+          <div class="pdf-canvas-wrap" data-page-w="{{ ov.width_pt }}" data-page-h="{{ ov.height_pt }}">
+            <img class="pdf-page-img" src="/api/sessions/{{ sess.session_id }}/pages/{{ pg.page_number }}/image" alt="PDF Page {{ pg.page_number }}" loading="lazy">
+            {% if ov.width_pt and ov.height_pt and ov.rects %}
+            <svg class="pdf-overlay-svg" viewBox="0 0 {{ ov.width_pt }} {{ ov.height_pt }}" preserveAspectRatio="xMinYMin meet" aria-label="Finding highlight overlays for page {{ pg.page_number }}">
+              {% for r in ov.rects %}
+              <rect class="ov-rect ov-sev-{{ r.severity }}" x="{{ r.x }}" y="{{ r.y }}" width="{{ r.width }}" height="{{ r.height }}" data-overlay-finding="{{ r.finding_id }}" tabindex="0">
+                <title>{{ r.finding_id }} ({{ r.severity|upper }}): {{ r.title }}</title>
+              </rect>
+              {% endfor %}
+            </svg>
+            {% endif %}
+          </div>
+          <p class="pdf-img-fallback notice-muted" hidden>Live PDF raster image unavailable on this host (PyMuPDF required in Windows x64 Conda-Pack). Extracted elements and exact coordinates remain listed below.</p>
+          {% if ov.unlocalized %}
+          <p class="notice-muted">Unlocalized findings on page {{ pg.page_number }} (no bounding box reported; coordinates not invented): <code>{{ ov.unlocalized|join(', ') }}</code></p>
+          {% endif %}
+        </div>
+        {% endfor %}
+        {% if blocks %}
+        <div class="pdf-block-list">
+          <h3>Extracted Page Elements</h3>
+          {% for b in blocks %}
+          {% set bhits = findings_by_block.get(b.block_id, []) %}
+          <article class="doc-element {% if b.kind == 'heading' %}el-heading{% endif %}" id="block-{{ b.block_id }}">
+            <div class="el-meta">
+              <span>{{ b.location or b.block_id }}</span>
+              {% if b.page_number %}<span>Page {{ b.page_number }}</span>{% endif %}
+              {% if b.text_source == 'ocr' %}<span class="mini-tag tag-ocr">OCR</span>{% endif %}
+              {% if b.bbox %}<span class="mini-tag">bbox {{ b.bbox.x0|round|int }},{{ b.bbox.y0|round|int }}–{{ b.bbox.x1|round|int }},{{ b.bbox.y1|round|int }}</span>{% endif %}
+            </div>
+            <div class="el-text">
+              {{ b.text }}
+              {% if bhits %}
+              <div class="inline-markers">
+                {% for f in bhits %}
+                <button type="button" class="marker sev-chip sev-{{ f.severity|lower }}" data-select-finding="{{ f.finding_id }}">
+                  {{ f.finding_id }}: {{ (f.evidence or f.detected_value or f.title)|truncate(42) }}
+                </button>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% elif doc_format == "xlsx" and xlsx_sheet_grids %}
+        <div class="sheet-tabs" role="tablist" aria-label="Worksheets">
+          {% for sg in xlsx_sheet_grids %}
+          <button type="button" class="sheet-tab {% if loop.first %}active{% endif %}" data-sheet-target="sheet-panel-{{ loop.index }}" role="tab">
+            {{ sg.name }} <small>({{ sg.max_row }}×{{ sg.max_col }})</small>
+          </button>
+          {% endfor %}
+        </div>
+        {% for sg in xlsx_sheet_grids %}
+        <div class="sheet-block" id="sheet-panel-{{ loop.index }}" data-sheet-panel="1" {% if not loop.first %}hidden{% endif %}>
+          <div class="sheet-meta muted">
+            Worksheet <b>{{ sg.name }}</b> · {{ sg.max_row }} rows × {{ sg.max_col }} cols
+            {% if sg.formula_count %}· <b>{{ sg.formula_count }}</b> formula(s){% endif %}
+            {% if sg.merged_ranges %}· Merged: <code>{{ sg.merged_ranges|join(', ') }}</code>{% endif %}
+          </div>
+          <div class="table-wrap">
+            <table class="xlsx-grid">
+              <thead>
+                <tr>
+                  <th class="xlsx-row-hdr">#</th>
+                  {% for col_lbl in sg.columns %}<th>{{ col_lbl }}</th>{% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in sg.rows %}
+                <tr>
+                  <th class="xlsx-row-hdr">{{ row.row }}</th>
+                  {% for rc in row.cells %}
+                  {% set c = rc.cell %}
+                  <td class="xlsx-cell {% if rc.hits %}cell-hit sev-cell-{{ rc.hits[0].severity|lower }}{% endif %}" {% if rc.hits %}data-target-finding="{{ rc.hits[0].finding_id }}" title="Finding {{ rc.hits[0].finding_id }} ({{ rc.hit_precision }})"{% endif %} id="cell-{{ sg.name|replace(' ','_') }}-{{ rc.coordinate }}">
+                    <div class="cell-coord">{{ rc.coordinate }}{% if c and c.is_merged %} <span class="mini-tag">M</span>{% endif %}{% if rc.hits %} <span class="mini-tag">{{ rc.hits[0].finding_id }}</span>{% endif %}</div>
+                    <div class="cell-val">{% if c %}{{ c.value }}{% endif %}</div>
+                    {% if c and c.formula %}<div class="cell-formula"><code>{{ c.formula }}</code></div>{% endif %}
+                    {% if c and c.number_format and c.number_format != 'General' %}<div class="cell-fmt muted">{{ c.number_format }}</div>{% endif %}
+                  </td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endfor %}
+      {% elif blocks %}
+        {% for b in blocks %}
+        {% set bhits = findings_by_block.get(b.block_id, []) %}
+        <article class="doc-element {% if b.kind == 'heading' %}el-heading{% endif %}" id="block-{{ b.block_id }}">
+          <div class="el-meta">
+            <span>{{ b.location or b.block_id }}</span>
+            {% if b.page_number %}<span>Page {{ b.page_number }}</span>{% endif %}
+            {% if b.text_source == 'ocr' %}<span class="mini-tag tag-ocr">OCR</span>{% endif %}
+            {% if b.bbox %}<span class="mini-tag">bbox {{ b.bbox.x0|round|int }},{{ b.bbox.y0|round|int }}–{{ b.bbox.x1|round|int }},{{ b.bbox.y1|round|int }}</span>{% endif %}
+          </div>
+          <div class="el-text">
+            {{ b.text }}
+            {% if bhits %}
+            <div class="inline-markers">
+              {% for f in bhits %}
+              <button type="button" class="marker sev-chip sev-{{ f.severity|lower }}" data-select-finding="{{ f.finding_id }}">
+                {{ f.finding_id }}: {{ (f.evidence or f.detected_value or f.title)|truncate(42) }}
+              </button>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <p>No structured preview blocks available for this session.</p>
+          {% if sess.completeness != "COMPLETE" %}
+          <p class="muted">Parsing did not complete cleanly. See warnings and diagnostics below.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- RIGHT: Findings List + Selected Finding Details Panel -->
+  <section class="panel inspector-pane">
+    <div class="panel-head">
+      <h2>Findings ({{ findings|length }} shown / {{ all_findings_count }} total)</h2>
+      <div class="row">
+        <button type="button" id="prevFindingBtn" class="btn btn-sm">Prev</button>
+        <button type="button" id="nextFindingBtn" class="btn btn-sm">Next</button>
+      </div>
+    </div>
+
+    {% if findings %}
+    <div class="finding-list" id="findingList">
+      {% for f in findings %}
+      <button type="button" class="finding-item {% if loop.first %}active{% endif %}" data-finding-id="{{ f.finding_id }}" data-block-id="{{ (f.source_span or {}).get('block_id', '') }}" id="item-{{ f.finding_id }}">
+        <span class="sev-dot sev-dot-{{ f.severity|lower }}"></span>
+        <span class="fi-main">
+          <strong>{{ f.finding_id }} · {{ f.title }}</strong>
+          <small class="muted">{{ f.location or 'Document' }}{% if f.page_number %} · p.{{ f.page_number }}{% endif %} · {{ f.engine_id }}</small>
+        </span>
+        <span class="mini-tag">{{ f.review_status }}</span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div id="findingDetailsContainer">
+      {% for f in findings %}
+      <article class="detail-card" id="finding-{{ f.finding_id }}" data-detail-for="{{ f.finding_id }}" {% if not loop.first %}hidden{% endif %}>
+        <div class="detail-head">
+          <div>
+            <span class="sev-chip sev-{{ f.severity|lower }}">{{ f.severity }}</span>
+            <span class="mini-tag">{{ f.finding_kind|upper }}</span>
+            {% if f.is_demo %}<span class="mini-tag tag-demo">DEMO — UNVERIFIED</span>{% endif %}
+          </div>
+          <span class="status-pill">{{ f.review_status|upper }}</span>
+        </div>
+
+        <h3>{{ f.finding_id }} — {{ f.title }}</h3>
+        <dl class="detail-grid">
+          <dt>Engine</dt><dd><code>{{ f.engine_id }}</code></dd>
+          <dt>Category</dt><dd>{{ f.category }}</dd>
+          <dt>Location</dt>
+          <dd>
+            {{ f.location or "Not localized" }}
+            {% if f.page_number %} · Page {{ f.page_number }}{% elif doc_format == 'docx' %} · <em>Page number unavailable (DOCX pagination uncertain)</em>{% endif %}
+          </dd>
+          <dt>Visual Highlight</dt>
+          <dd>
+            {% if f.bbox %}
+              Precise bbox: <code>x0={{ f.bbox.x0|round(1) }}, y0={{ f.bbox.y0|round(1) }}, x1={{ f.bbox.x1|round(1) }}, y1={{ f.bbox.y1|round(1) }}</code>
+            {% elif (f.source_span or {}).get('coordinate') %}
+              Exact cell coordinate: <code>{% if f.source_span.get('sheet') %}{{ f.source_span.get('sheet') }}!{% endif %}{{ f.source_span.get('coordinate') }}</code> <em>(highlighted in worksheet grid; no PDF bbox)</em>
+            {% else %}
+              <em>Precise visual bounding box unavailable for this element/format. Evidence shown below.</em>
+            {% endif %}
+          </dd>
+          <dt>Evidence</dt><dd><code>{{ f.evidence or f.detected_value or "—" }}</code></dd>
+          <dt>Expected / Rule</dt><dd>{{ f.expected_value or "Manual verification required" }}</dd>
+          <dt>Explanation</dt><dd>{{ f.description }}</dd>
+          <dt>Rule Provenance</dt><dd><code>{{ f.rule_id }}</code> · {{ f.provenance_source }} ({{ f.provenance_status }})</dd>
+          <dt>Confidence</dt><dd>{% if f.confidence is not none %}{{ (f.confidence * 100)|round|int }}%{% elif f.confidence_label %}{{ f.confidence_label }}{% else %}Not reported{% endif %}</dd>
+          <dt>Recommended Fix</dt><dd>{{ f.suggested_correction or "Manual review required." }}</dd>
+        </dl>
+
+        <form method="post" action="/sessions/{{ sess.session_id }}/findings/{{ f.finding_id }}/decide" class="decision-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input name="manual_text" placeholder="Manual correction text" aria-label="Manual correction">
+          <input name="comment" value="{{ f.reviewer_comment or '' }}" placeholder="Optional reviewer comment" aria-label="Reviewer comment">
+          <div class="row wrap">
+            <button type="submit" name="decision" value="approved" class="btn primary" {% if f.suggested_correction is none %}disabled{% endif %}>Approve Suggestion</button>
+            <button type="submit" name="decision" value="manual" class="btn">Apply Manual</button>
+            <button type="submit" name="decision" value="kept" class="btn">Keep Original</button>
+            <button type="submit" name="decision" value="rejected" class="btn">Reject</button>
+          </div>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+    {% elif sess.completeness == "COMPLETE" %}
+    <div class="empty-state">
+      <p><b>Analysis completed with 0 matching findings.</b></p>
+      <p class="muted">{% if all_findings_count > 0 %}Try resetting your active filters to inspect all {{ all_findings_count }} finding(s).{% else %}All applicable engines completed cleanly.{% endif %}</p>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p><b>No findings displayed because analysis status is {{ sess.completeness }}.</b></p>
+      <p class="muted">Review extraction warnings and engine diagnostics below before drawing compliance conclusions.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Pipeline Stages &amp; Engine Diagnostics</h2></div>
+  <ul class="stage-list inline-stages">
+    {% for st in stages %}
+    <li><span>{{ st.name }}</span><span class="status-pill st-{{ st.status|lower }}">{{ st.status }}</span></li>
+    {% endfor %}
+  </ul>
+  {% if diagnostics %}
+  <details class="diag-details">
+    <summary>Inspect Per-Engine Diagnostics ({{ diagnostics|length }} engines)</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Engine</th><th>Status</th><th>Items</th><th>Findings</th><th>Time (ms)</th><th>Message</th></tr></thead>
+        <tbody>
+          {% for d in diagnostics %}
+          <tr>
+            <td><code>{{ d.engine_id }}</code></td>
+            <td><span class="status-pill st-{{ d.status|lower }}">{{ d.status }}</span></td>
+            <td>{{ d.items_scanned }}</td>
+            <td>{{ d.findings_count }}</td>
+            <td>{{ d.duration_ms }}</td>
+            <td>{{ d.error_message or d.message }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endif %}
+</section>
+{% endblock %}

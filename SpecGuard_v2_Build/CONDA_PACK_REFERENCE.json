@@ -1,0 +1,6 @@
+{
+  "bundle_path": "../SpecGuard-Offline-Conda/environment/specguard-conda.tar.gz",
+  "sha256": "8c4d0d084d85a421491276c3bea2b9096a85a4c4f79cbcc9d3c3a58262ff3824",
+  "size_bytes": 1258096732,
+  "note": "Place SpecGuard-Offline-Conda/environment/specguard-conda.tar.gz unpacked into environment/env/ for Windows x64 offline execution."
+}

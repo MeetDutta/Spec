@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block main_class %}container-wide{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <a href="/sessions/{{ report.session.session_id }}" class="link-sm">← Back to Findings Inspector</a>
+    <h1>Inspection Report — {{ report.document.filename }}</h1>
+    <p class="muted">
+      Document <code>{{ report.document.id }}</code> · Session <code>{{ report.session.session_id }}</code>
+      · Profile: <b>{{ report.session.profile_name }}</b> ({{ report.session.profile_version }})
+      · Generated {{ report.generated_at }} UTC
+    </p>
+  </div>
+  <div class="row wrap">
+    <a href="/sessions/{{ report.session.session_id }}/export/pdf" class="btn primary">Export PDF</a>
+    <a href="/sessions/{{ report.session.session_id }}/export/csv" class="btn">Export CSV</a>
+    <a href="/sessions/{{ report.session.session_id }}/export/json" class="btn">Export JSON</a>
+    <a href="/sessions/{{ report.session.session_id }}/export/html" class="btn">Export HTML</a>
+    <a href="/sessions/{{ report.session.session_id }}/export/xlsx" class="btn">Export XLSX</a>
+  </div>
+</div>
+
+{% if report.session.completeness != "COMPLETE" %}
+<div class="alert banner">
+  <b>Incomplete verification ({{ report.session.completeness }}):</b> Do not treat this report as a full compliance pass.
+</div>
+{% endif %}
+
+<div class="kpi-strip">
+  <div class="kpi"><span class="kpi-label">Total Findings</span><strong class="kpi-val">{{ report.summary.total_findings }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Critical / High</span><strong class="kpi-val">{{ report.summary.severity_counts.Critical + report.summary.severity_counts.High }}</strong></div>
+  <div class="kpi"><span class="kpi-label">NOT_EVALUATED</span><strong class="kpi-val">{{ report.summary.not_evaluated_count }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Tolerance Index</span><strong class="kpi-val">{{ report.tolerance_index.tolerance_index }} / {{ report.tolerance_index.maximum_acceptable_tolerance }}</strong></div>
+</div>
+
+<section class="panel">
+  <h2>Document &amp; Provenance Metadata</h2>
+  <dl class="detail-grid">
+    <dt>Document SHA-256</dt><dd><code>{{ report.document.sha256 }}</code></dd>
+    <dt>Format / Size</dt><dd>{{ report.document.format|upper }} · {{ report.document.size_bytes }} bytes</dd>
+    <dt>Completeness</dt><dd><span class="status-pill st-{{ report.session.completeness|lower }}">{{ report.session.completeness }}</span></dd>
+    <dt>OCR Status</dt><dd>{{ report.ocr_overview.status }} ({{ report.ocr_overview.ocr_pages_count }} OCR page(s))</dd>
+    <dt>Unverified / DEMO</dt><dd>{{ report.summary.unverified_rule_count }} finding(s)</dd>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Tolerance Index Assessment</h2>
+  <p><b>Status:</b> {{ report.tolerance_index.acceptance_status }} · <b>Utilization:</b> {{ report.tolerance_index.tolerance_utilization_pct }}% (Raw: {{ report.tolerance_index.raw_tolerance }}, Norm Factor: {{ report.tolerance_index.normalization_factor }})</p>
+  <p class="muted">{{ report.tolerance_index.formula_documentation }}</p>
+  <p class="notice-muted">{{ report.tolerance_index.note }}</p>
+</section>
+
+{% if report.limitations %}
+<section class="panel">
+  <h2>Limitations &amp; Extraction Notices</h2>
+  <ul class="compact-list">
+    {% for lim in report.limitations %}<li>{{ lim }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Detailed Findings ({{ report.findings|length }})</h2>
+  {% if report.findings %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Severity</th><th>Class</th><th>Rule / Engine</th><th>Location</th><th>Issue &amp; Evidence</th><th>Action</th><th>Review</th></tr></thead>
+      <tbody>
+        {% for f in report.findings %}
+        <tr>
+          <td><code>{{ f.finding_id }}</code></td>
+          <td><span class="sev-chip sev-{{ f.severity|lower }}">{{ f.severity }}</span></td>
+          <td><small><code>{{ f.verification_classification }}</code></small></td>
+          <td><code>{{ f.rule_id }}</code><br><small class="muted">{{ f.engine_id }}</small></td>
+          <td>{{ f.location }}</td>
+          <td><strong>{{ f.title }}</strong><br><small>{{ f.description }}</small><br><small>Evidence: <code>{{ f.evidence }}</code></small></td>
+          <td><small>{{ f.suggested_correction }}</small></td>
+          <td><small>{{ f.review_status }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No findings recorded for this session.</p>
+  {% endif %}
+</section>
+{% endblock %}

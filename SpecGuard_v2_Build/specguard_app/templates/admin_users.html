@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>User Administration</h1>
+    <p class="muted">Admin-only local user management and signing key rotation.</p>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Create User</h2>
+  <form method="post" action="/admin/users/create" class="row wrap">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input name="username" placeholder="Username (min 3 chars)" required minlength="3">
+    <input type="password" name="password" placeholder="Initial password (min 12 chars)" required minlength="12">
+    <select name="role">
+      <option value="reviewer">Reviewer</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button type="submit" class="primary">Create User</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Users</h2>
+  <table>
+    <thead><tr><th>Username</th><th>Role</th><th>Active</th><th>Created (UTC)</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td><span class="pill">{{ u.role }}</span></td>
+        <td>{{ "Yes" if u.active else "No" }}</td>
+        <td>{{ u.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Session Signing Keys</h2>
+  <p class="muted">Source: <b>{{ key_status.source }}</b> · Active Key ID: <code>{{ key_status.active_kid }}</code> · Retained Keys: {{ key_status.total_keys }}</p>
+  <form method="post" action="/admin/keys/rotate" class="row wrap">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">Rotate Key (Keep Previous Valid)</button>
+  </form>
+</section>
+{% endblock %}

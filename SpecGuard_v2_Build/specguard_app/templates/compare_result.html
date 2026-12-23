@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block main_class %}container-wide{% endblock %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <a href="/compare" class="link-sm">← Revision Comparison</a>
+    <h1>{{ rec.doc_a_name }} → {{ rec.doc_b_name }}</h1>
+    <p class="muted">Comparison <code>{{ rec.comparison_id }}</code> · Generated {{ rec.created_at }} UTC</p>
+  </div>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi"><span class="kpi-label">Overall Similarity</span><strong class="kpi-val">{{ (rec.overall_similarity * 100)|round(1) }}%</strong></div>
+  <div class="kpi"><span class="kpi-label">Substantive Changes</span><strong class="kpi-val">{{ rec.change_count }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Whitespace Diffs Ignored</span><strong class="kpi-val">{{ rec.whitespace_ignored }}</strong></div>
+  <div class="kpi"><span class="kpi-label">Source Originals</span><strong class="kpi-val">Preserved</strong></div>
+</div>
+
+<section class="panel">
+  <h2>Source Hashes (Both Originals Preserved)</h2>
+  <dl class="detail-grid">
+    <dt>Rev A ({{ rec.doc_a_id }})</dt><dd><code>{{ rec.doc_a_sha256 }}</code></dd>
+    <dt>Rev B ({{ rec.doc_b_id }})</dt><dd><code>{{ rec.doc_b_sha256 }}</code></dd>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Detected Changes ({{ report.changes|length }})</h2>
+  {% if report.changes %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Category</th><th>Type</th><th>Severity</th><th>Description</th><th>Before (Rev A)</th><th>After (Rev B)</th></tr></thead>
+      <tbody>
+        {% for c in report.changes %}
+        <tr>
+          <td><code>{{ c.change_category }}</code></td>
+          <td>{{ c.change_type }}</td>
+          <td><span class="sev-chip sev-{{ c.severity|lower }}">{{ c.severity }}</span></td>
+          <td>{{ c.description }}</td>
+          <td><small>{{ c.before or '—' }}</small></td>
+          <td><small>{{ c.after or '—' }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No substantive changes detected between revisions.</p>
+  {% endif %}
+</section>
+{% endblock %}

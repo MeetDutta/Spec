@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Revision Comparison</h1>
+    <p class="muted">Compare two versions of a document across structure, text, numerical values, SI-normalized units, tables, captions, and formatting.</p>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Compare Two Accessible Documents</h2>
+  {% if docs|length >= 2 %}
+  <form method="post" action="/compare" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="form-grid">
+      <label>Baseline Document (Rev A)
+        <select name="doc_a_id" required>
+          {% for d in docs %}<option value="{{ d.id }}">{{ d.filename }} ({{ d.id }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>Revised Document (Rev B)
+        <select name="doc_b_id" required>
+          {% for d in docs %}<option value="{{ d.id }}" {% if loop.index == 2 %}selected{% endif %}>{{ d.filename }} ({{ d.id }})</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div><button type="submit" class="btn primary">Compare Revisions</button></div>
+  </form>
+  {% else %}
+  <p class="muted">Upload at least two documents to run a revision comparison. <a href="/upload">Upload documents →</a></p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Recent Comparisons</h2>
+  {% if history %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Baseline</th><th>Revised</th><th>Similarity</th><th>Changes</th><th>Date (UTC)</th><th></th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td><code>{{ h.comparison_id }}</code></td>
+          <td>{{ h.doc_a_name }}</td>
+          <td>{{ h.doc_b_name }}</td>
+          <td>{{ (h.overall_similarity * 100)|round(1) }}%</td>
+          <td>{{ h.change_count }}</td>
+          <td class="muted">{{ h.created_at }}</td>
+          <td><a href="/comparisons/{{ h.comparison_id }}">View →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No comparisons recorded yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

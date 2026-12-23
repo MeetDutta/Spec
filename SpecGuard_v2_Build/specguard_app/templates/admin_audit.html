@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pagehead">
+  <div>
+    <h1>Audit Log (Tamper-Evident Hash Chain)</h1>
+    <p class="muted">{{ chain_status.assurance_note }}</p>
+  </div>
+  <div class="stat">
+    <b>{{ "VALID" if chain_status.valid else "BROKEN" }}</b>
+    <span>{{ chain_status.entries_checked }} entries checked</span>
+  </div>
+</div>
+
+<section class="card">
+  <table>
+    <thead><tr><th>ID</th><th>Time (UTC)</th><th>User</th><th>Action</th><th>Resource</th><th>Detail</th><th>Entry Hash</th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.id }}</td>
+        <td>{{ e.timestamp }}</td>
+        <td>{{ e.username or "system" }}</td>
+        <td><code>{{ e.action }}</code></td>
+        <td>{{ e.resource_type }} {{ e.resource_id }}</td>
+        <td>{{ e.detail }}</td>
+        <td><code>{{ e.entry_hash[:12] }}…</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
